@@ -1,0 +1,320 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MST using Prim's Algorithm</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f4f4f4; }
+        .box { background: white; padding: 20px; border-radius: 10px; width: 600px; margin-bottom: 20px; }
+        button { padding: 10px 15px; background: black; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<h2>Minimum Spanning Tree (Prim's Algorithm)</h2>
+
+<div class="box">
+    <h3>Enter Graph JSON</h3>
+    <textarea id="graphInput" rows="8" style="width:100%;">{
+  "nodes":[0,1,2,3],
+  "edges":[
+    {"u":0,"v":1,"w":4},
+    {"u":0,"v":2,"w":3},
+    {"u":1,"v":2,"w":1},
+    {"u":1,"v":3,"w":2},
+    {"u":2,"v":3,"w":4}
+  ]
+}</textarea><br><br>
+    <button onclick="calculateMST()">Calculate MST</button>
+</div>
+
+<div class="box">
+    <h3>MST Output</h3>
+    <pre id="output">Output will appear here...</pre>
+</div>
+
+<canvas id="graphCanvas" width="600" height="400" style="border:1px solid black;"></canvas>
+
+<script src="script.js"></script>
+
+</body>
+</html> -->
+
+
+
+<!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MST using Prim's Algorithm</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f4f4f4; }
+        .box { background: white; padding: 20px; border-radius: 10px; width: 600px; margin-bottom: 20px; }
+        button { padding: 10px 15px; background: black; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<h2>Minimum Spanning Tree (Prim's Algorithm)</h2>
+
+<div class="box">
+    <h3>Select Graph JSON File</h3>
+
+    <input type="file" id="fileInput" accept=".json"><br><br>
+
+    <button onclick="loadFileAndCalculate()">Calculate MST</button>
+</div>
+
+<div class="box">
+    <h3>MST Output</h3>
+    <pre id="output">Upload a file and click Calculate...</pre>
+</div>
+
+<canvas id="graphCanvas" width="600" height="400" style="border:1px solid black;"></canvas>
+
+<script src="script.js"></script>
+
+</body>
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MST — Prim's Algorithm</title>
+
+  <style>
+    :root{
+      --blue-900: #0b3d91;
+      --blue-600: #1e6fdb;
+      --blue-400: #6fb3ff;
+      --white: #ffffff;
+      --glass: rgba(255,255,255,0.6);
+      --card-shadow: 0 8px 30px rgba(16,24,40,0.08);
+      --radius: 14px;
+      --accent: linear-gradient(135deg,var(--blue-600),var(--blue-400));
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#eaf4ff 0%, #ffffff 60%);
+      color: #0f172a;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .container{
+      width:100%;
+      max-width:980px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:24px;
+      align-items:start;
+    }
+
+    /* Left panel - controls */
+    .panel {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding:20px;
+      box-shadow: var(--card-shadow);
+    }
+
+    h1{
+      margin:0 0 8px 0;
+      font-size:20px;
+      color:var(--blue-900);
+    }
+    p.lead{
+      margin:0 0 16px 0;
+      color:#334155;
+      font-size:14px;
+    }
+
+    .file-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:16px;
+    }
+
+    /* custom file input */
+    .file-input {
+      position:relative;
+      display:inline-block;
+      width:100%;
+    }
+    .file-input input[type="file"]{
+      opacity:0;
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      cursor:pointer;
+    }
+    .file-btn {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:10px 14px;
+      border-radius:10px;
+      background: linear-gradient(180deg,var(--glass), rgba(255,255,255,0.9));
+      border:1px solid rgba(14,44,92,0.06);
+      width:100%;
+      transition:transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 4px 14px rgba(16,24,40,0.05);
+    }
+    .file-btn:hover{ transform:translateY(-3px); box-shadow: 0 10px 30px rgba(16,24,40,0.08); }
+    .file-btn .name{ font-size:14px; color:#0f172a; }
+    .file-btn .hint{ margin-left:auto; font-size:12px; color:#475569; }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+      padding: 10px 16px;
+      border-radius:10px;
+      border: none;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow: 0 6px 20px rgba(30,111,219,0.18);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    button.primary:hover{ transform: translateY(-3px); box-shadow: 0 14px 32px rgba(30,111,219,0.2); }
+
+    /* result box */
+    .result {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-top:18px;
+      padding:18px;
+      border-radius:12px;
+      background: linear-gradient(90deg, rgba(111,179,255,0.12), rgba(30,111,219,0.06));
+      border:1px solid rgba(30,111,219,0.08);
+      font-size:18px;
+      font-weight:700;
+      color:var(--blue-900);
+      min-height:56px;
+      position:relative;
+    }
+
+    .badge {
+      background: var(--white);
+      padding:8px 14px;
+      border-radius:999px;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+      font-weight:700;
+      color:var(--blue-900);
+      font-size:18px;
+    }
+
+    /* spinner */
+    .spinner{
+      width:20px;
+      height:20px;
+      border-radius:50%;
+      border:3px solid rgba(0,0,0,0.08);
+      border-top-color:var(--blue-600);
+      animation:spin .9s linear infinite;
+      margin-left:12px;
+    }
+    @keyframes spin{ to { transform: rotate(360deg); } }
+
+    /* Right panel - canvas */
+    .canvas-panel{
+      background:var(--white);
+      border-radius:var(--radius);
+      padding:12px;
+      box-shadow: var(--card-shadow);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+    /* canvas{
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border-radius:10px;
+      width:100%;
+      height:360px;
+      max-width:420px;
+      box-shadow: 0 6px 18px rgba(14,44,92,0.04);
+    } */
+
+canvas{
+  background: linear-gradient(180deg, #ffffff, #f0f7ff);
+  border-radius:12px;
+  width:100%;
+  height:400px;       /* Naya bada area */
+  max-width:1400px;   /* Node cut hona band */
+  box-shadow: 0 8px 24px rgba(14,44,92,0.06);
+}
+
+
+
+    .legend{
+      font-size:13px;
+      color:#475569;
+    }
+
+    /* responsive */
+    @media (max-width:920px){
+      .container{ grid-template-columns: 1fr; }
+      canvas{ height:300px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <h1>MST — Prim's Algorithm</h1>
+      <!-- <p class="lead">Upload a graph JSON file and press <strong>Calculate MST</strong>. Frontend will show only <em>Total Cost</em> plus a visual MST.</p> -->
+
+      <div class="file-row">
+        <label class="file-input" title="Upload graph.json">
+          <div class="file-btn" id="fileBtn">
+            <div class="name" id="fileName">No file chosen</div>
+            <!-- <div class="hint">.json</div> -->
+          </div>
+          <input id="fileInput" type="file" accept=".json"/>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="calcBtn">Calculate MST</button>
+        <button id="resetBtn" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(14,44,92,0.06);background:transparent;cursor:pointer;">Reset</button>
+      </div>
+
+      <div class="result" id="resultBox" aria-live="polite">
+        <div class="badge" id="resultText">Upload a file and click Calculate</div>
+        <!-- spinner appears when loading -->
+        <div id="spinner" style="display:none;" class="spinner" role="status" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="canvas-panel">
+      <!-- <canvas id="graphCanvas" width="800" height="600"></canvas> -->
+       <canvas id="graphCanvas" width="1400" height="900"></canvas>
+
+
+      <div class="legend">Interactive MST visualization — nodes placed in circle</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
